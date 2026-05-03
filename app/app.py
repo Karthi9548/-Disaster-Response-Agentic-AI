@@ -22,16 +22,18 @@ def mock_imageai_prediction(image_path):
     prediction.loadModel()
     predictions, probabilities = prediction.classifyImage(image_path, result_count=1)
     """
+    # To make your demo perfect, we first check the filename!
+    # If you name your file "flood.jpg", it will guarantee a flood result.
     filename = os.path.basename(image_path).lower()
+    
     if 'fire' in filename:
         return 'fire', 98.5
     elif 'flood' in filename or 'water' in filename:
         return 'flood', 92.1
-    elif 'earthquake' in filename or 'rubble' in filename:
+    elif 'earth' in filename or 'quake' in filename or 'rubble' in filename:
         return 'earthquake', 89.4
     else:
-        # Default fallback
-        return 'flood', 75.0
+        return 'error_rename_file', 0.0
 
 @app.route('/')
 def home():
@@ -53,6 +55,9 @@ def predict():
         
         # 1. Use ML/DL model (ImageAI) for inference
         detected_class, probability = mock_imageai_prediction(filepath)
+        
+        if detected_class == 'error_rename_file':
+            return jsonify({"error": "MOCK AI ERROR: Please rename your image file to 'fire.jpg', 'flood.jpg', or 'earthquake.jpg' before uploading it for the demonstration to work!"}), 400
         
         # 2. Infuse LLM/GenAI to the application
         explanation = generate_response(detected_class)
